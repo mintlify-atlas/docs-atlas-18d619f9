@@ -1,0 +1,86 @@
+---
+title: "Introduction"
+description: "BTCRecover is a free, open source CLI tool for recovering lost Bitcoin and altcoin wallet passwords and seed phrases."
+---
+
+BTCRecover is a free, open source, multithreaded wallet password and seed recovery tool. It is designed for situations where you already know most of your password or seed phrase but need help searching through variations. It runs on Windows, Linux, and macOS, and requires Python 3.9 or later.
+
+Licensed under **GPL-2.0**. Always run it against copies of your wallet files — never the originals.
+
+## Two recovery modes
+
+<Columns cols={2}>
+  <Card title="Password recovery" icon="key" href="/quickstart-password">
+    Recover the password or BIP-39 passphrase for a wallet file. Provide remembered fragments in a token list and BTCRecover tries every combination.
+  </Card>
+  <Card title="Seed recovery" icon="seedling" href="/quickstart-seed">
+    Recover a BIP-39 or Electrum seed phrase that has typos, missing words, or wrong words. `seedrecover.py` includes a GUI for guided recovery.
+  </Card>
+</Columns>
+
+## Supported cryptocurrencies
+
+BTCRecover supports seed and passphrase recovery for more than 25 networks:
+
+| Category | Networks |
+|---|---|
+| Bitcoin family | Bitcoin, Bitcoin Cash, Litecoin, Dogecoin, Dash, DigiByte, Vertcoin, Monacoin, Groestlcoin |
+| Ethereum & EVM | Ethereum, Zilliqa, Tron, Stacks |
+| Cosmos ecosystem | Cosmos (Atom), Secret Network, and many Cosmos-based chains |
+| Other | Avalanche, Polkadot (sr25519), Ripple, Solana, Stellar, Tezos, Helium, Cardano (Shelley), MultiversX, and more |
+
+SLIP-39 passphrase recovery is supported for most coins on the Trezor T.
+
+## Supported wallet software
+
+**Password recovery** is supported for:
+
+- Bitcoin Core, MultiBit Classic and HD, Electrum (1.x–4.x), mSIGNA
+- Blockchain.com, Bither, Metamask (and clones), Coinomi, imToken
+- Ethereum UTC Keystore files, BIP-38 encrypted paper wallets
+- Brainwallets (SHA-256 and scrypt-secured), block.io, Dogechain.info
+
+**Seed phrase recovery** is supported for:
+
+- Hardware wallets: Ledger, Trezor, Keepkey, Coldcard, Safepal, Bitbox02, and others
+- Software wallets: Electrum, Coinomi, Exodus, Mycelium, Trust Wallet, Metamask, Wasabi, Edge, and others
+
+## Key capabilities
+
+- **Token lists** — assemble candidate passwords from remembered fragments with anchors, mutual exclusion, and wildcards
+- **Typo simulation** — automatically generate variations: caps lock, swap, repeat, delete, case, replace, and insert
+- **GPU acceleration** — up to ~100x speedup for Bitcoin Core and Blockchain.com wallets using OpenCL
+- **Autosave** — interrupt and resume long searches without losing progress
+- **Extract scripts** — extract just enough wallet data for offline recovery without exposing private keys
+- **Multi-device** — split large searches across machines or GPU instances
+- **Unicode support** — handles non-ASCII passwords and seeds
+
+## Requirements
+
+| Requirement | Detail |
+|---|---|
+| Python | 3.9, 3.10, 3.11, 3.12, or 3.13 |
+| Operating systems | Windows, Linux, macOS, Android (Termux, experimental) |
+| Base dependencies | `pip3 install -r requirements.txt` |
+| Full dependencies | `pip3 install -r requirements-full.txt` |
+
+<Note>
+BTCRecover is automatically tested against all supported Python versions (3.9–3.13) on Windows, Linux, and macOS on every release.
+</Note>
+
+## Get started
+
+<Columns cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install Python, pip dependencies, and verify your setup on any platform.
+  </Card>
+  <Card title="Password recovery quick start" icon="key" href="/quickstart-password">
+    Get to a working recovery command in minutes.
+  </Card>
+  <Card title="Seed recovery quick start" icon="seedling" href="/quickstart-seed">
+    Recover a seed phrase with typos or missing words using the GUI or CLI.
+  </Card>
+  <Card title="Supported wallets" icon="wallet" href="/reference/supported-wallets-password">
+    Browse the complete list of supported wallets and required packages.
+  </Card>
+</Columns>

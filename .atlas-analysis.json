@@ -1,0 +1,104 @@
+{
+  "projectType": "cli-tool",
+  "projectName": "BTCRecover",
+  "projectDescription": "An open source command-line tool for recovering lost or forgotten Bitcoin and altcoin wallet passwords and seed phrases.",
+  "theme": "aspen",
+  "primaryColor": "#9c9c9c",
+  "lightColor": "#3d3c3c",
+  "darkColor": "#d2d1d1",
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "Documentation",
+        "groups": [
+          {
+            "group": "Get Started",
+            "pages": [
+              "introduction",
+              "installation",
+              "quickstart-password",
+              "quickstart-seed"
+            ]
+          },
+          {
+            "group": "Password Recovery",
+            "pages": [
+              "password-recovery/token-lists",
+              "password-recovery/typos",
+              "password-recovery/passwordlists",
+              "password-recovery/extract-scripts"
+            ]
+          },
+          {
+            "group": "Seed Recovery",
+            "pages": [
+              "seed-recovery/overview",
+              "seed-recovery/bip39-descrambling",
+              "seed-recovery/derivation-paths",
+              "seed-recovery/address-database"
+            ]
+          },
+          {
+            "group": "Advanced",
+            "pages": [
+              "advanced/gpu-acceleration",
+              "advanced/multi-device",
+              "advanced/performance-and-security"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Reference",
+        "groups": [
+          {
+            "group": "Supported Wallets",
+            "pages": [
+              "reference/supported-wallets-password",
+              "reference/supported-wallets-seed"
+            ]
+          },
+          {
+            "group": "Command Reference",
+            "pages": [
+              "reference/btcrecover-options",
+              "reference/seedrecover-options"
+            ]
+          },
+          {
+            "group": "Examples & Troubleshooting",
+            "pages": [
+              "reference/usage-examples",
+              "reference/faq"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "BIP39 and SLIP39 seed phrase recovery for 25+ cryptocurrencies",
+    "Wallet password recovery for Bitcoin Core, Electrum, Blockchain.com, Metamask, and many more",
+    "Token list system for assembling passwords from remembered fragments",
+    "Typo simulation (case changes, swaps, deletions, insertions) to find near-correct passwords",
+    "GPU/OpenCL acceleration for dramatically faster recovery on supported wallet types",
+    "Address Database support for recovery without a known wallet address",
+    "Extract scripts for offline/safe password recovery without exposing private keys",
+    "Multithreaded search with autosave and progress bar",
+    "Cross-platform: Windows, Linux, macOS, and Android (Termux)"
+  ],
+  "publicApiSurface": [
+    "btcrecover.py --wallet <file> --tokenlist <file>",
+    "btcrecover.py --wallet <file> --passwordlist <file>",
+    "btcrecover.py --data-extract --tokenlist <file>",
+    "seedrecover.py --wallet-type bip39 --addrs <addr> --mnemonic <mnemonic>",
+    "seedrecover.py --wallet-type electrum2 --wallet <file>",
+    "create-address-db.py --datadir <blockchain-dir> --addressdb <output>",
+    "check-address-db.py --addressdb <file> --address <addr>",
+    "extract-scripts/extract-bitcoincore-mkey.py <wallet.dat>",
+    "extract-scripts/extract-electrum2-partmpk.py <wallet>",
+    "--typos N --typos-capslock --typos-swap --typos-delete --typos-case --typos-insert",
+    "--opencl-info / --enable-opencl for GPU acceleration",
+    "--autosave <file> / --restore <file> for interrupted recoveries"
+  ]
+}

@@ -1,0 +1,332 @@
+---
+title: "Extract Scripts"
+description: "Use extract scripts to run BTCRecover on a separate machine without exposing your wallet's private keys, enabling privacy-preserving password recovery."
+---
+
+Extract scripts let you separate the wallet file from the password recovery process. Instead of copying your full wallet to another machine (or to someone helping you), you run a short script on your own computer that extracts only a small piece of encrypted data — just enough for BTCRecover to test passwords against, but not enough to reconstruct your private keys or access your funds.
+
+## Why use extract scripts?
+
+<CardGroup cols={2}>
+  <Card title="Use faster hardware" icon="microchip">
+    Run the recovery on a cloud VM or a machine with a better CPU or GPU without exposing your wallet file.
+  </Card>
+  <Card title="Get help safely" icon="users">
+    Let someone else configure and run BTCRecover for you. They only ever see a base64 string, not your wallet.
+  </Card>
+  <Card title="Reduce trust required" icon="shield">
+    Even if BTCRecover itself had a bug or malicious code, it cannot access your funds with only the extract output.
+  </Card>
+  <Card title="Short, auditable scripts" icon="code">
+    Each extract script is intentionally short and easy to read, making it straightforward to verify what data is being exported.
+  </Card>
+</CardGroup>
+
+<Warning>
+  Extract scripts never extract enough information to reconstruct private keys or access funds, even after a successful password recovery. The recovered password alone, without the rest of the wallet file, is not sufficient to spend bitcoin.
+</Warning>
+
+---
+
+## General workflow
+
+<Steps>
+  <Step title="Download the extract script">
+    Download the extract script for your wallet type from the [BTCRecover repository](https://github.com/3rditeration/btcrecover). Save it to the same folder as a copy of your wallet file.
+  </Step>
+
+  <Step title="Copy your wallet file">
+    Make a copy of your wallet file into the same folder as the extract script. Never use your original wallet file directly.
+  </Step>
+
+  <Step title="Run the extract script">
+    Run the script to generate a short base64 string. This string contains only the encrypted fragment needed for password checking.
+
+    ```bash
+    python3 extract-<wallet-type>.py <wallet-file>
+    ```
+  </Step>
+
+  <Step title="Transfer the base64 string">
+    Copy the base64 output and transfer it to the machine that will run BTCRecover. You do not need to transfer your wallet file.
+  </Step>
+
+  <Step title="Run BTCRecover with --data-extract">
+    On the recovery machine, run BTCRecover with `--data-extract` instead of `--wallet`. When prompted, paste the base64 string.
+
+    ```bash
+    python3 btcrecover.py --data-extract --tokenlist tokens.txt
+    # > [paste base64 string here]
+    ```
+  </Step>
+</Steps>
+
+---
+
+## Wallet-specific instructions
+
+<Tabs>
+  <Tab title="Bitcoin Core">
+    **Wallet file location (Windows):** `%appdata%\Bitcoin\wallet.dat`
+
+    **Extract script:** `extract-scripts/extract-bitcoincore-mkey.py`
+
+    ```bash
+    cd btcrecover-master/extract-scripts
+    python3 extract-bitcoincore-mkey.py wallet.dat
+    ```
+
+    **Example output:**
+    ```
+    Bitcoin Core encrypted master key, salt, iter_count, and crc in base64:
+    lV/wGO5oAUM42KTfq5s3egX3Uhk6gc5gEf1R3TppgzWNW7NGZQF5t5U3Ik0qYs5/dprb+ifLDHuGNQIA+8oRWA==
+    ```
+
+    **Run recovery:**
+    ```bash
+    cd btcrecover-master
+    python3 btcrecover.py --data-extract --tokenlist tokens.txt
+    # Please enter the data from the extract script
+    # > lV/wGO5oAUM42KTfq5s3egX3Uhk6gc5gEf1R3TppgzWNW7NGZQF5t5U3Ik0qYs5/dprb+ifLDHuGNQIA+8oRWA==
+    ```
+
+    **What is extracted:** The encrypted master key (mkey), its salt, and iteration count. The mkey is needed to test passwords but contains no address or private key information. Even if the password is found, the decrypted mkey is useless without the rest of the wallet file.
+
+    <Note>
+      If you have a pywallet dump file instead of `wallet.dat`, use `extract-bitcoincore-mkey-from-pywallet.py` instead.
+    </Note>
+  </Tab>
+
+  <Tab title="Electrum">
+    **Wallet file location (Windows):** `%appdata%\Electrum\wallets\default_wallet`
+
+    **Extract scripts:**
+    - Electrum 2.x: `extract-scripts/extract-electrum2-partmpk.py`
+    - Electrum 1.x: `extract-scripts/extract-electrum-halfseed.py`
+
+    ```bash
+    cd btcrecover-master/extract-scripts
+
+    # Electrum 2.x
+    python3 extract-electrum2-partmpk.py default_wallet
+
+    # Electrum 1.x
+    python3 extract-electrum-halfseed.py default_wallet
+    ```
+
+    **Example output (Electrum 2.x):**
+    ```
+    Electrum2 partial encrypted master private key, iv, and crc in base64:
+    ZTI69B961mYKYFV7Bg1zRYZ8ZGw4cE+2D8NF3lp6d2XPe8qTdJUz
+    ```
+
+    **Example output (Electrum 1.x):**
+    ```
+    First half of encrypted Electrum seed, iv, and crc in base64:
+    ZWw6kLJxTDF7LxneT7c5DblJ9k9WYwV6YUIUQO+IDiIXzMUZvsCT
+    ```
+
+    **Run recovery:**
+    ```bash
+    cd btcrecover-master
+    python3 btcrecover.py --data-extract --tokenlist tokens.txt
+    # > ZWw6kLJxTDF7LxneT7c5DblJ9k9WYwV6YUIUQO+IDiIXzMUZvsCT
+    ```
+
+    **What is extracted:**
+    - *1.x:* The 16-byte AES initialization vector and the first 16 bytes of the encrypted seed (50% of the seed). The private keys cannot be reconstructed from half the seed alone.
+    - *2.x:* The 16-byte IV and the first 16 bytes of the encrypted master private key — all non-sensitive header data. Without the rest of the wallet file, this cannot lead to fund loss.
+  </Tab>
+
+  <Tab title="MultiBit">
+    ### MultiBit Classic
+
+    BTCRecover operates on MultiBit **private key backup files**, not the `.wallet` file itself. These backup files are created whenever you add a password or a new receiving address.
+
+    **Key backup location:** `%appdata%\MultiBit\multibit-data\key-backup\`
+
+    Key files are named like `walletname-20140407200743.key`.
+
+    **Extract script:** `extract-scripts/extract-multibit-privkey.py`
+
+    ```bash
+    cd btcrecover-master/extract-scripts
+    python3 extract-multibit-privkey.py multibit-20140407200743.key
+    ```
+
+    **Example output:**
+    ```
+    MultiBit partial first encrypted private key, salt, and crc in base64:
+    bWI6sTaHldcBFFj9zlgNpO1szOwy8elpl20OWgj+lA==
+    ```
+
+    **Run recovery:**
+    ```bash
+    cd btcrecover-master
+    python3 btcrecover.py --data-extract --tokenlist tokens.txt
+    # > bWI6sTaHldcBFFj9zlgNpO1szOwy8elpl20OWgj+lA==
+    ```
+
+    <Warning>
+      MultiBit Classic data-extracts have a **false positive rate of approximately 1 in 3×10¹¹**. If you plan to test more than ~10 billion passwords, use BTCRecover directly with the key file instead of an extract.
+    </Warning>
+
+    ---
+
+    ### MultiBit HD
+
+    **Wallet file location (Windows):** `%appdata%\MultiBitHD\<wallet-folder>\mbhd.wallet.aes`
+
+    **Extract script:** `extract-scripts/extract-multibit-hd-data.py`
+
+    ```bash
+    cd btcrecover-master/extract-scripts
+    python3 extract-multibit-hd-data.py mbhd.wallet.aes
+    ```
+
+    **Example output:**
+    ```
+    MultiBit HD first 16 bytes of encrypted wallet and crc in base64:
+    bTI6LbH/+ROEa0cQ0inH7V3thbdFJV4=
+    ```
+
+    **Run recovery:**
+    ```bash
+    cd btcrecover-master
+    python3 btcrecover.py --data-extract --tokenlist tokens.txt
+    # > bTI6LbH/+ROEa0cQ0inH7V3thbdFJV4=
+    ```
+  </Tab>
+
+  <Tab title="Blockchain.com">
+    ### Main password
+
+    First, download your wallet file via the browser developer tools (see the BTCRecover tutorial for detailed download steps). The wallet file is typically named `wallet.aes.json`.
+
+    **Extract script:** `extract-scripts/extract-blockchain-main-data.py`
+
+    ```bash
+    python3 extract-blockchain-main-data.py wallet.aes.json
+    ```
+
+    **Example output:**
+    ```
+    Blockchain first 16 encrypted bytes, iv, and iter_count in base64:
+    Yms6abF6aZYdu5sKpStKA4ihra6GEAeZTumFiIM0YQUkTjcQJwAAj8ekAQ==
+    ```
+
+    **Run recovery:**
+    ```bash
+    python3 btcrecover.py --data-extract --tokenlist tokens.txt
+    # > Yms6abF6aZYdu5sKpStKA4ihra6GEAeZTumFiIM0YQUkTjcQJwAAj8ekAQ==
+    ```
+
+    ---
+
+    ### Second password
+
+    If you use Blockchain.com's Second Password feature, you must first recover the **main password**, then run the second-password extract script:
+
+    ```bash
+    cd btcrecover-master/extract-scripts
+    python3 extract-blockchain-second-hash.py wallet.aes.json
+    # Please enter the Blockchain wallet's main password: [enter main password]
+    ```
+
+    **Example output:**
+    ```
+    Blockchain second password hash, salt, and iter_count in base64:
+    YnM6LeP7peG853HnQlaGswlwpwtqXKwa/1rLyeGzvKNl9HpyjnaeTCZDAaC4LbJcVkxaECcAACwXY6w=
+    ```
+
+    **Run recovery:**
+    ```bash
+    python3 btcrecover.py --data-extract --tokenlist tokens.txt
+    # > YnM6LeP7peG853HnQlaGswlwpwtqXKwa/1rLyeGzvKNl9HpyjnaeTCZDAaC4LbJcVkxaECcAACwXY6w=
+    ```
+
+    <Note>
+      The `extract-blockchain-second-hash.py` script requires PyCrypto (or the full BTCRecover package which includes an AES decryption library) to decrypt the first encryption layer.
+    </Note>
+
+    **What is extracted:** The first 32 bytes of encrypted wallet data — a 16-byte AES initialization vector and the first encrypted AES block. Once decrypted, this block contains a non-sensitive string (`guid`, `tx_notes`, `address_book`, or `double`) used to verify a correct password. No private key data is present.
+  </Tab>
+
+  <Tab title="Bither">
+    **Wallet file location (Windows):** `%appdata%\Bither\address.db`
+
+    **Extract script:** `extract-scripts/extract-bither-partkey.py`
+
+    ```bash
+    cd btcrecover-master/extract-scripts
+    python3 extract-bither-partkey.py address.db
+    ```
+
+    **Example output:**
+    ```
+    Bither partial encrypted private key, salt, and crc in base64:
+    YnQ6PocfHvWGVbCzlVb9cUtPDjosnuB7RoyspTEzZZAqURlCsLudQaQ4IkIW8YE=
+    ```
+
+    **Run recovery:**
+    ```bash
+    cd btcrecover-master
+    python3 btcrecover.py --data-extract --tokenlist tokens.txt
+    # > YnQ6PocfHvWGVbCzlVb9cUtPDjosnuB7RoyspTEzZZAqURlCsLudQaQ4IkIW8YE=
+    ```
+
+    **What is extracted:** A Bither encrypted private key is 48 bytes: 32 bytes of encrypted private key data followed by 16 bytes of encrypted padding. Only the last 16 bytes of padding are extracted. This padding, once decrypted, is predictable — BTCRecover uses it to verify passwords. The first 32 bytes (the actual private key) are never extracted, so the private key cannot be reconstructed.
+  </Tab>
+
+  <Tab title="mSIGNA">
+    **Wallet file location (Windows):** `%homedrive%%homepath%\<wallet-name>.vault`
+
+    **Extract script:** `extract-scripts/extract-msigna-partmpk.py`
+
+    ```bash
+    cd btcrecover-master/extract-scripts
+    python3 extract-msigna-partmpk.py msigna-wallet.vault
+    ```
+
+    **Example output:**
+    ```
+    mSIGNA partial encrypted master private key, salt, and crc in base64:
+    bXM6SWd6U+qTKOzQDfz8auBL1/tzu0kap7NMOqctt7U0nA8XOI6j6BCjxCsc7mU=
+    ```
+
+    **Run recovery:**
+    ```bash
+    cd btcrecover-master
+    python3 btcrecover.py --data-extract --tokenlist tokens.txt
+    # > bXM6SWd6U+qTKOzQDfz8auBL1/tzu0kap7NMOqctt7U0nA8XOI6j6BCjxCsc7mU=
+    ```
+
+    **What is extracted:** An mSIGNA encrypted master private key is 48 bytes: 32 bytes of encrypted key data followed by 16 bytes of encrypted padding (the chaincode is stored separately). Only the 16-byte padding is extracted. Because less than half the private key is present and the chaincode is absent, the wallet cannot be reconstructed even if the padding is decrypted.
+  </Tab>
+
+</Tabs>
+
+---
+
+## All available extract scripts
+
+| Wallet | Script |
+|--------|--------|
+| Bitcoin Core | `extract-bitcoincore-mkey.py` |
+| Bitcoin Core (pywallet dump) | `extract-bitcoincore-mkey-from-pywallet.py` |
+| Bither | `extract-bither-partkey.py` |
+| Blockchain.com (main password) | `extract-blockchain-main-data.py` |
+| Blockchain.com (second password) | `extract-blockchain-second-hash.py` |
+| Coinomi | `extract-coinomi-privkey.py` |
+| Dogechain.info | `extract-dogechain-privkey.py` |
+| Electrum 1.x | `extract-electrum-halfseed.py` |
+| Electrum 2.x | `extract-electrum2-partmpk.py` |
+| Metamask (vaults) | `extract-metamask-vaults.py` |
+| Metamask (private key) | `extract-metamask-privkey.py` |
+| mSIGNA | `extract-msigna-partmpk.py` |
+| MultiBit Classic | `extract-multibit-privkey.py` |
+| MultiBit HD | `extract-multibit-hd-data.py` |
+
+<Tip>
+  You can download individual extract scripts directly from the [BTCRecover GitHub repository](https://github.com/3rditeration/btcrecover/tree/master/extract-scripts) if you don't want to download the entire package.
+</Tip>

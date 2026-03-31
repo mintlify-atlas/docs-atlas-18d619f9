@@ -1,97 +1,67 @@
 ---
-title: "Introduction"
-description: "Welcome to the new home for your documentation"
+title: "BTCRecover"
+description: "Open source wallet password and seed phrase recovery tool for Bitcoin and 25+ cryptocurrencies."
 ---
 
-## Setting up
+BTCRecover is a free, open source command-line tool that helps you recover lost or forgotten wallet passwords and seed phrases. Whether you remember most of your password but need to try variations, or you have a seed phrase with a typo or missing word, BTCRecover automates the search.
 
-Get your documentation site up and running in minutes.
-
-<Card
-  title="Start here"
-  icon="rocket"
-  href="/quickstart"
-  horizontal
->
-  Follow our three step quickstart guide.
-</Card>
-
-## Make it yours
-
-Design a docs site that looks great and empowers your users.
-
-<Columns cols={2}>
-  <Card
-    title="Edit locally"
-    icon="pen-to-square"
-    href="/development"
-  >
-    Edit your docs locally and preview them in real time.
+<CardGroup cols={2}>
+  <Card title="Installation" icon="download" href="/installation">
+    Install BTCRecover on Windows, Linux, macOS, or Android
   </Card>
-  <Card
-    title="Customize your site"
-    icon="palette"
-    href="/essentials/settings"
-  >
-    Customize the design and colors of your site to match your brand.
+  <Card title="Password Recovery" icon="key" href="/quickstart-password">
+    Recover wallet passwords using token lists and typo simulation
   </Card>
-    <Card
-    title="Set up navigation"
-    icon="map"
-    href="/essentials/navigation"
-  >
-    Organize your docs to help users find what they need and succeed with your product.
+  <Card title="Seed Recovery" icon="seedling" href="/quickstart-seed">
+    Recover BIP39/SLIP39 seed phrases for 25+ cryptocurrencies
   </Card>
-  <Card
-    title="API documentation"
-    icon="terminal"
-    href="/api-reference/introduction"
-  >
-    Auto-generate API documentation from OpenAPI specifications.
+  <Card title="Supported Wallets" icon="wallet" href="/reference/supported-wallets-password">
+    Browse the full list of supported wallets and coin types
   </Card>
-</Columns>
+</CardGroup>
 
-## Create beautiful pages
+## How it works
 
-Everything you need to create world-class documentation.
+BTCRecover works by systematically generating password or seed phrase candidates based on what you remember, then testing each candidate against your wallet. You provide hints — fragments you remember, likely typos, possible word substitutions — and BTCRecover handles the combinatorial search.
 
-<Columns cols={2}>
-  <Card
-    title="Write with MDX"
-    icon="pen-fancy"
-    href="/essentials/markdown"
-  >
-    Use MDX to style your docs pages.
-  </Card>
-  <Card
-    title="Code samples"
-    icon="code"
-    href="/essentials/code"
-  >
-    Add sample code to demonstrate how to use your product.
-  </Card>
-  <Card
-    title="Images"
-    icon="image"
-    href="/essentials/images"
-  >
-    Display images and other media.
-  </Card>
-  <Card
-    title="Reusable snippets"
-    icon="recycle"
-    href="/essentials/reusable-snippets"
-  >
-    Write once and reuse across your docs.
-  </Card>
-</Columns>
+<Steps>
+  <Step title="Install Python and dependencies">
+    BTCRecover requires Python 3.9+ and a few pip packages. Follow the [installation guide](/installation) for your operating system.
+  </Step>
+  <Step title="Choose your recovery type">
+    Use `btcrecover.py` for wallet **password** recovery, or `seedrecover.py` for **seed phrase** recovery.
+  </Step>
+  <Step title="Describe what you remember">
+    Create a token list of password fragments, or enter your best guess at your seed phrase with the words you're uncertain about.
+  </Step>
+  <Step title="Run the recovery">
+    BTCRecover searches all combinations, shows a progress bar with ETA, and prints the result when found.
+  </Step>
+</Steps>
 
-## Need inspiration?
+## Key features
 
-<Card
-  title="See complete examples"
-  icon="stars"
-  href="https://mintlify.com/customers"
->
-  Browse our showcase of exceptional documentation sites.
-</Card>
+<CardGroup cols={2}>
+  <Card title="Token lists" icon="list" href="/password-recovery/token-lists">
+    Assemble passwords from remembered fragments with flexible combination rules
+  </Card>
+  <Card title="Typo simulation" icon="spell-check" href="/password-recovery/typos">
+    Automatically try case changes, swaps, deletions, repeats, and custom mappings
+  </Card>
+  <Card title="GPU acceleration" icon="microchip" href="/advanced/gpu-acceleration">
+    Up to 96x speedup on Bitcoin Core passwords using OpenCL
+  </Card>
+  <Card title="Address Database" icon="database" href="/seed-recovery/address-database">
+    Recover seeds without knowing any address using a blockchain-derived database
+  </Card>
+  <Card title="Extract scripts" icon="shield" href="/password-recovery/extract-scripts">
+    Extract just enough wallet data for offline recovery — no private keys exposed
+  </Card>
+  <Card title="Multi-device" icon="server" href="/advanced/multi-device">
+    Split large searches across multiple machines or GPU instances
+  </Card>
+</CardGroup>
+
+<Note>
+BTCRecover is distributed under the GPL-2.0 license. Always run it on copies of your wallet files — never on originals.
+</Note>

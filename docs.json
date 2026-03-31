@@ -1,122 +1,92 @@
 {
   "$schema": "https://mintlify.com/docs.json",
-  "theme": "mint",
-  "name": "Mint Starter Kit",
+  "name": "BTCRecover",
+  "theme": "aspen",
   "colors": {
-    "primary": "#16A34A",
-    "light": "#07C983",
-    "dark": "#15803D"
+    "primary": "#9c9c9c",
+    "light": "#3d3c3c",
+    "dark": "#d2d1d1"
   },
-  "favicon": "/favicon.svg",
+  "favicon": "https://media.brand.dev/3f5bedc9-cf2a-4291-8d60-aab05b4da9f9.png",
+  "navbar": {
+    "primary": {
+      "type": "github",
+      "href": "https://github.com/3rdIteration/btcrecover"
+    }
+  },
+  "footer": {
+    "socials": {
+      "github": "https://github.com/3rdIteration/btcrecover"
+    }
+  },
   "navigation": {
     "tabs": [
       {
-        "tab": "Guides",
+        "tab": "Documentation",
         "groups": [
           {
-            "group": "Getting started",
+            "group": "Get Started",
             "pages": [
-              "index",
-              "quickstart",
-              "development"
+              "introduction",
+              "installation",
+              "quickstart-password",
+              "quickstart-seed"
             ]
           },
           {
-            "group": "Customization",
+            "group": "Password Recovery",
             "pages": [
-              "essentials/settings",
-              "essentials/navigation"
+              "password-recovery/token-lists",
+              "password-recovery/typos",
+              "password-recovery/passwordlists",
+              "password-recovery/extract-scripts"
             ]
           },
           {
-            "group": "Writing content",
+            "group": "Seed Recovery",
             "pages": [
-              "essentials/markdown",
-              "essentials/code",
-              "essentials/images",
-              "essentials/reusable-snippets"
+              "seed-recovery/overview",
+              "seed-recovery/bip39-descrambling",
+              "seed-recovery/derivation-paths",
+              "seed-recovery/address-database"
             ]
           },
           {
-            "group": "AI tools",
+            "group": "Advanced",
             "pages": [
-              "ai-tools/cursor",
-              "ai-tools/claude-code",
-              "ai-tools/windsurf"
+              "advanced/gpu-acceleration",
+              "advanced/multi-device",
+              "advanced/performance-and-security"
             ]
           }
         ]
       },
       {
-        "tab": "API reference",
+        "tab": "Reference",
         "groups": [
           {
-            "group": "API documentation",
+            "group": "Supported Wallets",
             "pages": [
-              "api-reference/introduction"
+              "reference/supported-wallets-password",
+              "reference/supported-wallets-seed"
             ]
           },
           {
-            "group": "Endpoint examples",
+            "group": "Command Reference",
             "pages": [
-              "api-reference/endpoint/get",
-              "api-reference/endpoint/create",
-              "api-reference/endpoint/delete",
-              "api-reference/endpoint/webhook"
+              "reference/btcrecover-options",
+              "reference/seedrecover-options"
+            ]
+          },
+          {
+            "group": "Examples & Troubleshooting",
+            "pages": [
+              "reference/usage-examples",
+              "reference/faq"
             ]
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-        {
-          "anchor": "Documentation",
-          "href": "https://mintlify.com/docs",
-          "icon": "book-open-cover"
-        },
-        {
-          "anchor": "Blog",
-          "href": "https://mintlify.com/blog",
-          "icon": "newspaper"
-        }
-      ]
-    }
-  },
-  "logo": {
-    "light": "/logo/light.svg",
-    "dark": "/logo/dark.svg"
-  },
-  "navbar": {
-    "links": [
-      {
-        "label": "Support",
-        "href": "mailto:hi@mintlify.com"
-      }
-    ],
-    "primary": {
-      "type": "button",
-      "label": "Dashboard",
-      "href": "https://dashboard.mintlify.com"
-    }
-  },
-  "contextual": {
-    "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+    ]
   }
 }
